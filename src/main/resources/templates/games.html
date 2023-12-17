@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Games</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossyorigin="anonymous">
+</head>
+<body>
+<h1 th:text="${some}">!</h1>
+<table class="table">
+    <thead>
+    <tr>
+        <th scope="col">Title</th>
+        <th scope="col">Price</th>
+        <th scope="col">Release Date</th>
+<!--        <th scope="col">Stores</th>-->
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="game: ${games}">
+        <td th:text="${game.title}"></td>
+        <td th:text="${game.price}"></td>
+        <td th:text="${game.releaseDate}"></td>
+<!--        <td th:text="${game.stores}"></td>-->
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
