@@ -1,0 +1,25 @@
+server:
+  port: 80
+
+spring:
+  web:
+    resources:
+      static-locations: file:src/main/resources/static/, classpath:/static/
+  sql:
+    init:
+      data-locations: "classpath:/sql/data.sql"
+      mode: never
+  thymeleaf:
+    # cache: true
+    prefix: classpath:/templates/
+    suffix: .html
+  jpa:
+    generate-ddl: true
+    hibernate:
+      ddl-auto: create
+    defer-datasource-initialization: true
+    open-in-view: false
+  # datasource:
+  #   password: "1234"
+  #   username: "postgres"
+  #   url: "jdbc:postgresql://int4t9-db:5432/int4t9"

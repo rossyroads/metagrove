@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  metagrove-db:
+    image: postgres:16.1-alpine
+    # restart: always
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=1234
+      - POSTGRES_DB=prog
+    ports:
+      - '5443:5432'
+    volumes:
+      - metagrove_pgdata:/var/lib/postgresql/data
+  
+  metagrove-db-test:
+    image: postgres:16.1-alpine
+    # restart: always
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=1234
+      - POSTGRES_DB=prog
+    ports:
+      - '5444:5432'
+    volumes:
+      - metagrove_pgdata_test:/var/lib/postgresql/data
+
+volumes:
+  metagrove_pgdata:
+  metagrove_pgdata_test:
