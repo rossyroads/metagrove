@@ -1,6 +1,6 @@
 package com.rossy.metagrove.converter;
 
-import com.rossy.metagrove.controller.api.dto.GameStoreDto;
+import com.rossy.metagrove.controller.api.dto.game.out.GameDtoOutGameStore;
 import com.rossy.metagrove.domain.GameStore;
 
 public class GameStoreConverter {

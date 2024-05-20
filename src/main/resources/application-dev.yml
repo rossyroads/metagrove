@@ -32,10 +32,8 @@ spring:
 
 logging:
   level:
-    root: WARN
     com:
-      rossy:
-        integration4: DEBUG
+      rossy: DEBUG
     org:
-      hibernate: 
+      hibernate:
         SQL: DEBUG
