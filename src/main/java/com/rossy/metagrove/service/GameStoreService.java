@@ -2,6 +2,7 @@ package com.rossy.metagrove.service;
 
 import org.springframework.stereotype.Service;
 
+import com.rossy.metagrove.domain.GameStore;
 import com.rossy.metagrove.repository.GameStoreRepository;
 
 @Service
@@ -18,5 +19,9 @@ public class GameStoreService {
         } else {
             return true;
         }
+    }
+
+    public GameStore getGameStoreById(long id) {
+        return gameStoreRepository.findById(id).orElse(null);
     }
 }

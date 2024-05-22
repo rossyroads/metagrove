@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import com.rossy.metagrove.converter.DeveloperConverter;
 import com.rossy.metagrove.converter.GameConverter;
 import com.rossy.metagrove.converter.StoreConverter;
+import com.rossy.metagrove.converter.UserGameStoreConverter;
 import com.rossy.metagrove.service.StoreService;
 
 @Configuration
@@ -35,5 +36,10 @@ public class AppConfig {
     @Bean
     public DeveloperConverter developerConverter() {
         return new DeveloperConverter();
+    }
+
+    @Bean
+    public UserGameStoreConverter userGameStoreConverter() {
+        return new UserGameStoreConverter();
     }
 }
