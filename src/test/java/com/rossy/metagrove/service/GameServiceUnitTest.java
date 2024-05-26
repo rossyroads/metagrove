@@ -22,7 +22,6 @@ import com.rossy.metagrove.controller.api.dto.game.in.GameDtoIn;
 import com.rossy.metagrove.domain.Country;
 import com.rossy.metagrove.domain.Developer;
 import com.rossy.metagrove.domain.Game;
-import com.rossy.metagrove.repository.DeveloperRepository;
 import com.rossy.metagrove.repository.GameRepository;
 
 
@@ -31,8 +30,6 @@ import com.rossy.metagrove.repository.GameRepository;
 class GameServiceUnitTest {
     @MockBean
     private GameRepository gameRepository;
-    @MockBean
-    private DeveloperRepository developerMockRepository;
     @Autowired
     private GameService gameService;
 
@@ -58,7 +55,6 @@ class GameServiceUnitTest {
         var developer = new Developer("Developer 2", LocalDate.now(), Country.BRAZIL);
         var game = new Game("My Game", "It's mine", developer);
         game.setId(gameIdNonExistent);
-        // given(developerMockRepository.findById(developer.getId())).willReturn(Optional.of(developer));
         given(gameRepository.getGameFetched(gameIdNonExistent)).willReturn(Optional.of(game));
 
         // Act
