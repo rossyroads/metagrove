@@ -1,4 +1,4 @@
-version: '3.8'
+# version: '3.8'
 
 services:
   metagrove-db:
@@ -26,7 +26,10 @@ services:
       - '5444:5432'
     volumes:
       - metagrove_pgdata_test:/var/lib/postgresql/data
+      - metagrove_pglogs_test:/var/log/postgresql/
+    command: "-c logging_collector=on"
 
 volumes:
   metagrove_pgdata:
   metagrove_pgdata_test:
+  metagrove_pglogs_test:

@@ -21,7 +21,7 @@ spring:
 logging:
   level:
     com:
-      rossy: DEBUG
+      rossy: TRACE
     org:
       hibernate:
-        SQL: DEBUG
+        SQL: TRACE
