@@ -5,7 +5,7 @@ server:
 
 spring:
     datasource:
-        url: jdbc:postgresql://postgres:5432/int4t9
+        url: jdbc:postgresql://postgres:5432/metagrove
         username: postgres
         password: 1234
     sql:
@@ -13,9 +13,9 @@ spring:
             mode: always
 
 logging:
-    level:
-        com:
-            rossy: WARN
-        org:
-            hibernate:
-                SQL: WARN
+  level:
+    com:
+      rossy: TRACE
+    org:
+      hibernate:
+        SQL: TRACE
