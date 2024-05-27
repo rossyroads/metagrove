@@ -1,8 +1,10 @@
 package com.rossy.metagrove.config;
 
 import org.modelmapper.ModelMapper;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 import com.rossy.metagrove.converter.DeveloperConverter;
 import com.rossy.metagrove.converter.GameConverter;
@@ -11,6 +13,8 @@ import com.rossy.metagrove.converter.UserGameStoreConverter;
 import com.rossy.metagrove.service.StoreService;
 
 @Configuration
+@EnableAsync
+@EnableCaching
 public class AppConfig {
     private final StoreService storeService;
 
