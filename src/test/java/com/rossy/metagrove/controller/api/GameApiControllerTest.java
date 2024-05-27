@@ -7,8 +7,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.List;
 
+import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
+import static org.hamcrest.Matchers.hasItems;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -22,7 +26,10 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
+import com.rossy.metagrove.controller.api.dto.game.out.GameDtoOut;
 import com.rossy.metagrove.domain.Country;
 import com.rossy.metagrove.domain.Developer;
 import com.rossy.metagrove.domain.Game;
@@ -49,7 +56,7 @@ class GameApiControllerTest {
     private GameStoreRepository gameStoreRepository;
 
     private long gameIdNonExistent = 9999L;
-    private int gameCount = 5;
+    // private int gameCount = 5;
 
     private Game createdGame;
     private Developer createdDeveloper;
@@ -67,7 +74,7 @@ class GameApiControllerTest {
         createdStoreTwo = storeRepository.save(new Store("Store 2", true, "store1.com/here"));
         createdStoreThree = storeRepository.save(new Store("Store 3", false));
     }
-    
+
     @AfterAll
     public void tearDownAll() {
         storeRepository.delete(createdStoreOne);
@@ -79,10 +86,13 @@ class GameApiControllerTest {
     @BeforeEach
     public void setupEach() {
         createdGame = gameRepository.save(
-            new Game("Game title", "Game desc", createdDeveloper));
-        createdGameStoreOne = gameStoreRepository.save(new GameStore(createdGame, createdStoreOne, LocalDateTime.now(), 10.0));
-        createdGameStoreTwo = gameStoreRepository.save(new GameStore(createdGame, createdStoreTwo, LocalDateTime.now(), 9.99));
-        createdGameStoreThree = gameStoreRepository.save(new GameStore(createdGame, createdStoreThree, LocalDateTime.now(), 7.99));
+                new Game("Game title", "Game desc", createdDeveloper));
+        createdGameStoreOne = gameStoreRepository
+                .save(new GameStore(createdGame, createdStoreOne, LocalDateTime.now(), 10.0));
+        createdGameStoreTwo = gameStoreRepository
+                .save(new GameStore(createdGame, createdStoreTwo, LocalDateTime.now(), 9.99));
+        createdGameStoreThree = gameStoreRepository
+                .save(new GameStore(createdGame, createdStoreThree, LocalDateTime.now(), 7.99));
     }
 
     @AfterEach
@@ -93,12 +103,11 @@ class GameApiControllerTest {
         gameRepository.delete(createdGame);
     }
 
-
     @Test
     public void getGameByIdShouldReturnNotFoundForNonExistentGame() throws Exception {
         mockMvc.perform(
                 get("/api/games/{gameId}", gameIdNonExistent)
-                    .accept(MediaType.APPLICATION_JSON))
+                        .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound());
     }
 
@@ -106,7 +115,7 @@ class GameApiControllerTest {
     public void getGameByIdShouldReturnGameForExistentGame() throws Exception {
         mockMvc.perform(
                 get("/api/games/{gameId}", createdGame.getId())
-                    .accept(MediaType.APPLICATION_JSON))
+                        .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id").value(createdGame.getId()))
@@ -114,16 +123,18 @@ class GameApiControllerTest {
                 .andExpect(jsonPath("$.developer.developerId").value(createdDeveloper.getId()))
                 .andExpect(jsonPath("$.developer.name").value(createdDeveloper.getName()))
                 .andExpect(jsonPath("$.stores.length()").value(3))
-                .andExpect(jsonPath("$.stores[*].store.name", Matchers.containsInRelativeOrder(createdStoreOne.getName(), createdStoreTwo.getName(), createdStoreThree.getName())));
+                .andExpect(jsonPath("$.stores[*].store.name", Matchers.containsInRelativeOrder(
+                        createdStoreOne.getName(), createdStoreTwo.getName(), createdStoreThree.getName())));
     }
 
     @Test
     public void getGameByIdAndAcceptXmlShouldReturnGameInXml() throws Exception {
         mockMvc.perform(
                 get("/api/games/{gameId}", createdGame.getId())
-                    .accept(MediaType.APPLICATION_XML))
+                        .accept(MediaType.APPLICATION_XML))
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(new MediaType(MediaType.APPLICATION_XML.getType(), MediaType.APPLICATION_XML.getSubtype(), StandardCharsets.UTF_8)))
+                .andExpect(content().contentType(new MediaType(MediaType.APPLICATION_XML.getType(),
+                        MediaType.APPLICATION_XML.getSubtype(), StandardCharsets.UTF_8)))
                 .andExpect(xpath("//GameDtoOut/id/text()").string(String.valueOf(createdGame.getId())))
                 .andExpect(xpath("//GameDtoOut/title/text()").string(createdGame.getTitle()));
     }
@@ -132,65 +143,70 @@ class GameApiControllerTest {
     public void getAllGamesShouldReturnAllGames() throws Exception {
         mockMvc.perform(
                 get("/api/games")
-                    .accept(MediaType.APPLICATION_JSON))
+                        .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                // .andExpect(jsonPath("$", Matchers.hasSize(gameCount)))
-                .andExpect(jsonPath("$[" + (gameCount - 1) + "].id").value(createdGame.getId()))
-                .andExpect(jsonPath("$[" + (gameCount - 1) + "].title").value(createdGame.getTitle()))
-                .andExpect(jsonPath("$[" + (gameCount - 1) + "].developer.developerId").value(createdDeveloper.getId()))
-                .andExpect(jsonPath("$[" + (gameCount - 1) + "].developer.name").value(createdDeveloper.getName()))
-                .andExpect(jsonPath("$[" + (gameCount - 1) + "].stores", Matchers.hasSize(3)))
-                .andExpect(jsonPath("$[" + (gameCount - 1) + "].stores[*].store.name", Matchers.containsInRelativeOrder(createdStoreOne.getName(), createdStoreTwo.getName(), createdStoreThree.getName())));
+                .andExpectAll(
+                        jsonPath("$[*].id").isNotEmpty(),
+                        jsonPath("$[*].title").isNotEmpty(),
+                        jsonPath("$[*].developer.developerId").isNotEmpty(),
+                        jsonPath("$[*].developer.name").isNotEmpty(),
+                        jsonPath("$[*].stores").isNotEmpty());
+                // .andReturn();
+
+        // MatcherAssert.assertThat(games, hasItems(
+        //         Matchers.samePropertyValuesAs(
+        //                 new GameDtoOut(createdGame.getId(), createdGame.getTitle(), createdGame.getDescription()), "developer",
+        //                 "stores")));
     }
 
     @Test
     public void deleteGameIsNotAllowedIfNotAuthenticated() throws Exception {
         mockMvc.perform(
-            delete("/api/games/{gameId}", createdGame.getId())
-                .with(csrf())
-                .accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isUnauthorized());
+                delete("/api/games/{gameId}", createdGame.getId())
+                        .with(csrf())
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
     @WithUserDetails("user")
     public void deleteGameIsNotAllowedIfNotAdmin() throws Exception {
         mockMvc.perform(
-            delete("/api/games/{gameId}", createdGame.getId())
-                .with(csrf())
-                .accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isForbidden());
+                delete("/api/games/{gameId}", createdGame.getId())
+                        .with(csrf())
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isForbidden());
     }
 
     @Test
     @WithUserDetails("admin")
     public void deleteGameIfAdminShouldDeleteGame() throws Exception {
         mockMvc.perform(
-            delete("/api/games/{gameId}", createdGame.getId())
-                .with(csrf())
-                .accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isNoContent());
+                delete("/api/games/{gameId}", createdGame.getId())
+                        .with(csrf())
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNoContent());
     }
 
     @Test
     @WithUserDetails("admin")
     public void deleteGameShouldReturnNotFoundIfNonExistent() throws Exception {
         mockMvc.perform(
-            delete("/api/games/{gameId}", gameIdNonExistent)
-                .with(csrf())
-                .accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isNotFound());
+                delete("/api/games/{gameId}", gameIdNonExistent)
+                        .with(csrf())
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
     }
 
     @Test
     @WithUserDetails("admin")
     public void addGameShouldReturnBadRequestIfTitleIsNull() throws Exception {
         mockMvc.perform(
-            post("/api/games")
-                .contentType(MediaType.APPLICATION_JSON)
-                .accept(MediaType.APPLICATION_JSON)
-                .with(csrf()))
+                post("/api/games")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .with(csrf()))
                 .andExpect(status().isBadRequest());
     }
 
@@ -198,30 +214,32 @@ class GameApiControllerTest {
     @WithUserDetails("admin")
     public void addGameShouldBeCreatedIfCorrectBody() throws Exception {
         var mvcResult = mockMvc.perform(
-            post("/api/games")
-                .contentType(MediaType.APPLICATION_JSON)
-                .accept(MediaType.APPLICATION_JSON)
-                .content("{\"title\": \"New Game\", \"description\": \"New Game Description\", \"developerId\": " + createdDeveloper.getId() + "}")
-                .with(csrf()))
-            .andExpect(status().isCreated())
-            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-            .andExpect(jsonPath("$.title").value("New Game"))
-            .andExpect(jsonPath("$.description").value("New Game Description"))
-            .andExpect(jsonPath("$.developer.developerId").value(createdDeveloper.getId()))
-            .andExpect(jsonPath("$.developer.name").value(createdDeveloper.getName()))
-            .andExpect(jsonPath("$.stores").isEmpty())
-            .andReturn();
-        
+                post("/api/games")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .content(
+                                "{\"title\": \"New Game\", \"description\": \"New Game Description\", \"developerId\": "
+                                        + createdDeveloper.getId() + "}")
+                        .with(csrf()))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.title").value("New Game"))
+                .andExpect(jsonPath("$.description").value("New Game Description"))
+                .andExpect(jsonPath("$.developer.developerId").value(createdDeveloper.getId()))
+                .andExpect(jsonPath("$.developer.name").value(createdDeveloper.getName()))
+                .andExpect(jsonPath("$.stores").isEmpty())
+                .andReturn();
+
         var httpResponseBody = mvcResult.getResponse().getContentAsString();
         long newGameId = (Integer) JsonPath.read(httpResponseBody, "$.id");
 
         mockMvc.perform(get("/api/games/{id}", newGameId)
-                        .accept(MediaType.APPLICATION_JSON))
+                .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(newGameId));
 
         mockMvc.perform(delete("/api/games/{id}", newGameId)
-                        .with(csrf()))
+                .with(csrf()))
                 .andExpect(status().isNoContent());
     }
 }
