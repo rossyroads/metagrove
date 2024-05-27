@@ -35,7 +35,7 @@ java -jar build/libs/metagrove-0.1.0.jar
 ```
 
 #### Test instructions
-```
+```bash
 ./gradlew test
 ```
 
@@ -689,5 +689,5 @@ JavaScript dependencies
   - client-side application
 
 ## Week 12 - CI
-TODO Add a markdown hyperlink to a test report of a recent (successful) pipeline on the GitLab website.
-[]()
+
+
