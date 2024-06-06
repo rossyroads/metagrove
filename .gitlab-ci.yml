@@ -23,8 +23,8 @@ gradle-build:
   stage: build
   script:
     - echo "Building.."
-    # - ./gradlew --build-cache assemble
-    - ./gradlew build
+    - ./gradlew --build-cache assemble
+    # - ./gradlew build
   artifacts:
     paths:
       - "build/libs/*.jar"
