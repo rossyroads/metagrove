@@ -1,0 +1,9 @@
+spring:
+  sql:
+    init:
+      data-locations: "classpath:/sql/data.sql"
+      mode: never
+  datasource:
+    password: ${DB_USERNAME}
+    username: ${DB_PASSWORD}
+    url: ${DB_URL}
