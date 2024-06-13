@@ -45,13 +45,19 @@ public class WebConfig implements WebMvcConfigurer {
 
     // Crossy-Origin can be ignored inside the client application at
     // webpack.config.js - proxy: changeOrigin: true
+    // @Override
+    // public void addCorsMappings(@NonNull CorsRegistry registry) {
+    //     registry.addMapping("/api/**")
+    //             // .allowedOrigins("http://metagrove-client:9000")
+    //             .allowedOrigins("*")
+    //             .allowedMethods(
+    //                     HttpMethod.GET.name(),
+    //                     HttpMethod.POST.name());
+    // }
+
     @Override
     public void addCorsMappings(@NonNull CorsRegistry registry) {
-        registry.addMapping("/api/**")
-                // .allowedOrigins("http://metagrove-client:9000")
-                .allowedOrigins("*")
-                .allowedMethods(
-                        HttpMethod.GET.name(),
-                        HttpMethod.POST.name());
+        registry.addMapping("/**")
+                .allowedMethods("*");
     }
 }
