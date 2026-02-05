@@ -1,6 +1,6 @@
-# metagrove Metagrove
+# Metagrove
 
-A Java Spring Web Application for managing your video game library acrossy different stores and platforms.
+A Java Spring + Thymeleaf Application for managing your video game library acrossy different stores and platforms.
 
 ## Table of contents
 - [Week 1 - Information](#week-1---information)
@@ -13,13 +13,6 @@ A Java Spring Web Application for managing your video game library acrossy diffe
 - [Week 12 - CI](#week-12---ci)
 
 ## Week 1 - Information:
-
-
-
-- ID: **TBA**
-- Year: 2023/24
-
-- Course: **Programming 5**
 
 #### Domain Entities
 - Developer
@@ -605,12 +598,6 @@ Accept: application/xml
 
 ## Week 4 and 5 - Security and User roles
 
-| User | Password | Role |
-| ---- | -------- | ---- |
-
-
-
-
 [/Games - can be accessed by anyone](http://localhost/games)
 
 [/Account - requires authentication to be accessible](http://localhost/account)
@@ -646,7 +633,6 @@ For local tests. Adds logging and error messages. Connects to testing Database.
 For pipeline tests. Connects to pipeline DB.
 
 ## Week 7 and 8 - Tests
-
 
 #### MVC tests
 - src/test/java/com/rossy/metagrove/controller/mvc/GameControllerTest
@@ -687,7 +673,3 @@ JavaScript dependencies
   - Part of footer [/](http://localhost)
 - flatpickr
   - client-side application
-
-## Week 12 - CI
-
-

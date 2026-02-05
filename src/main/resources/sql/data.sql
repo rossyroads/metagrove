@@ -32,11 +32,6 @@ VALUES
     ('3', '4', '2020-10-04', '15.99'),
     ('4', '2', '2022-01-14', '49.99');
 
-INSERT INTO app_user(username, password, role)
-
-
-
-
 INSERT INTO user_game_store (user_id, game_store_id, is_owned, owned_set_date)
 VALUES
     ('1', '1', 'true', '2022-01-14'),
